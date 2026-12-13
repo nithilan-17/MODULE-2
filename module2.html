@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+  <link rel="stylesheet" href="style.css">
+<head>
+<title>Document Validation</title>
+</head>
+
+<body>
+<h1 align = "center"><b>AI-Based Fake Identity and Document Screening</b></h1>
+
+<form>
+
+<fieldset>
+<legend align = "center">Module 2: Document Validation</legend>
+
+<h3>DOCUMENT DETAILS (Visual Zone)</h3>
+
+<label for="country">Issuing Country:</label>
+<select id="country">
+<option value="IND">India</option>
+<option value="USA">USA</option>
+<option value="GBR">United Kingdom</option>
+</select>
+
+<br><br>
+
+<label for="docno">Document Number:</label>
+<input type="text" id="docno">
+
+<br><br>
+
+<label for="name">Name:</label>
+<input type="text" id="name">
+
+<br><br>
+
+<label for="dob">Date of Birth:</label>
+<input type="date" id="dob">
+
+<br><br>
+
+<label for="issue">Date of Issue:</label>
+<input type="date" id="issue">
+
+<br><br>
+
+<label for="expiry">Date of Expiry:</label>
+<input type="date" id="expiry">
+
+<br><br>
+
+<label>Gender:</label>
+<input type="radio" name="gender" id="male" value="M">
+<label for="male">Male</label>
+<input type="radio" name="gender" id="female" value="F">
+<label for="female">Female</label>
+
+<br><br>
+
+<h3>MRZ DATA</h3>
+
+<label for="mrz1">MRZ Line 1:</label>
+<input type="text" id="mrz1" maxlength="44">
+
+<br><br>
+
+<label for="mrz2">MRZ Line 2:</label>
+<input type="text" id="mrz2" maxlength="44">
+
+<br><br>
+
+<button type="button" onclick="loadSample()">Load Sample</button>
+
+<button type="button" onclick="validateDocument()">Validate Document</button>
+
+<button type="reset" onclick="clearResult()">Clear</button>
+
+<br><br>
+
+<h3>VALIDATION RESULT</h3>
+
+<label for="status">Validation Status:</label>
+<input type="text" id="status" readonly>
+
+<br><br>
+
+<label>Flags Raised:</label>
+<ul id="flags"></ul>
+
+</fieldset>
+
+</form>
+
+<script>
+
+var blacklist = [
+  { docno: "X9999999", name: "KUMAR RAJESH", dob: "1980-01-01" }
+];
+
+var records = [
+  { name: "SHARMA ANITA", dob: "1992-04-18", face: "F001" },
+  { name: "VERMA SUNIL",  dob: "1985-06-12", face: "F002" },
+  { name: "PATEL MEERA",  dob: "1992-04-18", face: "F003" }
+];
+
+var formats = {
+  IND: /^[A-PR-WY][1-9][0-9]{6}$/,
+  USA: /^[A-Z0-9]{9}$/,
+  GBR: /^[0-9]{9}$/
+};
+
+function charValue(c) {
+  if (c >= "0" && c <= "9") return Number(c);
+  if (c >= "A" && c <= "Z") return c.charCodeAt(0) - 55;
+  return 0;
+}
+
+function checkDigit(text) {
+  var weights = [7, 3, 1];
+  var sum = 0;
+  for (var i = 0; i < text.length; i++) {
+    sum += charValue(text[i]) * weights[i % 3];
+  }
+  return String(sum % 10);
+}
+
+function pad(text, len) {
+  while (text.length < len) text += "<";
+  return text;
+}
+
+function toYYMMDD(dateStr) {
+  return dateStr.substring(2, 4) + dateStr.substring(5, 7) + dateStr.substring(8, 10);
+}
+
+function loadSample() {
+  var country = "IND", docno = "K1234567", name = "SHARMA ANITA";
+  var dob = "1992-04-18", issue = "2021-10-01", expiry = "2031-09-30";
+
+  document.getElementById("country").value = country;
+  document.getElementById("docno").value = docno;
+  document.getElementById("name").value = name;
+  document.getElementById("dob").value = dob;
+  document.getElementById("issue").value = issue;
+  document.getElementById("expiry").value = expiry;
+  document.getElementById("female").checked = true;
+
+  var parts = name.split(" ");
+  var line1 = pad("P<" + country + parts[0] + "<<" + parts[1], 44);
+
+  var d = pad(docno, 9);
+  var f1 = d + checkDigit(d);
+  var f2 = country + toYYMMDD(dob) + checkDigit(toYYMMDD(dob));
+  var f3 = "F" + toYYMMDD(expiry) + checkDigit(toYYMMDD(expiry));
+  var f4 = pad("", 14) + "0";
+  var line2 = f1 + f2 + f3 + f4;
+  line2 += checkDigit(line2.substring(0, 10) + line2.substring(13, 20) + line2.substring(21, 43));
+
+  document.getElementById("mrz1").value = line1;
+  document.getElementById("mrz2").value = line2;
+}
+
+function validateDocument() {
+  var flags = [];
+  var today = new Date().toISOString().substring(0, 10);
+
+  var country = document.getElementById("country").value;
+  var docno = document.getElementById("docno").value.trim().toUpperCase();
+  var name = document.getElementById("name").value.trim().toUpperCase();
+  var dob = document.getElementById("dob").value;
+  var issue = document.getElementById("issue").value;
+  var expiry = document.getElementById("expiry").value;
+  var mrz1 = document.getElementById("mrz1").value.trim().toUpperCase();
+  var mrz2 = document.getElementById("mrz2").value.trim().toUpperCase();
+
+  if (!formats[country].test(docno)) {
+    flags.push("Invalid document number format");
+  }
+
+  if (mrz2.length !== 44) {
+    flags.push("MRZ checksum failed (MRZ line 2 must be 44 characters)");
+  } else {
+    var ok =
+      checkDigit(mrz2.substring(0, 9)) === mrz2[9] &&
+      checkDigit(mrz2.substring(13, 19)) === mrz2[19] &&
+      checkDigit(mrz2.substring(21, 27)) === mrz2[27] &&
+      (checkDigit(mrz2.substring(28, 42)) === mrz2[42] || mrz2[42] === "<") &&
+      checkDigit(mrz2.substring(0, 10) + mrz2.substring(13, 20) + mrz2.substring(21, 43)) === mrz2[43];
+    if (!ok) flags.push("MRZ checksum failed");
+
+    var mrzDocno = mrz2.substring(0, 9).replace(/</g, "");
+    var mrzDob = mrz2.substring(13, 19);
+    var mrzExpiry = mrz2.substring(21, 27);
+    var mrzName = mrz1.substring(5).replace(/</g, " ").replace(/\s+/g, " ").trim();
+
+    if (mrzDocno !== docno || mrzDob !== toYYMMDD(dob) ||
+        mrzExpiry !== toYYMMDD(expiry) || mrzName !== name) {
+      flags.push("Visual zone does not match MRZ");
+    }
+  }
+
+  if (expiry !== "" && expiry < today) {
+    flags.push("Expired document");
+  }
+
+  if (dob > today || issue > expiry) {
+    flags.push("Invalid date logic");
+  }
+
+  for (var i = 0; i < blacklist.length; i++) {
+    var b = blacklist[i];
+    if (b.docno === docno || b.name === name || b.dob === dob && b.name === name) {
+      flags.push("Blacklisted document");
+      break;
+    }
+  }
+
+  for (var j = 0; j < records.length; j++) {
+    if (records[j].dob === dob && records[j].name !== name) {
+      flags.push("Multiple identities");
+      break;
+    }
+  }
+
+  var status = "VALID";
+  if (flags.indexOf("Blacklisted document") !== -1 || flags.indexOf("Multiple identities") !== -1) {
+    status = "REJECTED";
+  } else if (flags.length > 0) {
+    status = "SUSPICIOUS";
+  }
+
+  document.getElementById("status").value = status;
+
+  var list = document.getElementById("flags");
+  list.innerHTML = "";
+  if (flags.length === 0) {
+    list.innerHTML = "<li>No flags raised</li>";
+  } else {
+    for (var k = 0; k < flags.length; k++) {
+      var li = document.createElement("li");
+      li.textContent = flags[k];
+      list.appendChild(li);
+    }
+  }
+}
+
+function clearResult() {
+  document.getElementById("status").value = "";
+  document.getElementById("flags").innerHTML = "";
+}
+</script>
+
+</body>
+
+</html>

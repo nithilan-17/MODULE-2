@@ -1,0 +1,101 @@
+body {
+  background-color: #00A5E3;
+  font-family: Arial, sans-serif;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #ffffff;
+}
+
+form {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+fieldset {
+  background-color: #CFF800;
+  border: 2px solid #1a1a1a;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+legend {
+  background-color: #00A5E3;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+
+h3 {
+  border-bottom: 2px solid #00A5E3;
+  padding-bottom: 4px;
+}
+
+label {
+  font-weight: bold;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="number"],
+select {
+  background-color: #ffffff;
+  border: 1px solid #1a1a1a;
+  border-radius: 4px;
+  padding: 6px;
+  width: 250px;
+}
+
+input[type="radio"] {
+  margin-left: 10px;
+}
+
+button {
+  background-color: #00A5E3;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #1a1a1a;
+  color: #CFF800;
+}
+
+#mrz1,
+#mrz2 {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: "Courier New", monospace;
+  letter-spacing: 1px;
+}
+
+#status {
+  font-weight: bold;
+  text-align: center;
+  background-color: #1a1a1a;
+  color: #CFF800;
+  border: 1px solid #1a1a1a;
+}
+
+#flags {
+  background-color: #ffffff;
+  border: 1px solid #1a1a1a;
+  border-radius: 4px;
+  padding: 10px 10px 10px 30px;
+  margin-top: 6px;
+  min-height: 20px;
+}
+
+#flags li {
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
